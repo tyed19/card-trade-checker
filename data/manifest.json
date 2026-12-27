@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-26T16:00:30.594Z",
+  "builtAt": "2026-12-27T16:50:54.951Z",
   "model": "Xenova/clip-vit-base-patch32",
   "dims": 512,
   "indexVectors": 26157,
@@ -18,8 +18,8 @@
     }
   },
   "files": {
-    "catalog-en.json": 5502456,
-    "catalog-ja.json": 2849547,
+    "catalog-en.json": 5502409,
+    "catalog-ja.json": 2849548,
     "index-full.bin": 13392384,
     "index-full.json": 2850307,
     "index-full.scales.json": 553318
