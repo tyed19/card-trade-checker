@@ -22,6 +22,7 @@ import {
   getLiveOcrEnabled, setLiveOcrEnabled as persistLiveOcrEnabled, LIVE_OCR_STORAGE_KEY,
 } from '../lib/live-ocr';
 import { prepareForUpload, assessBitmap } from '../lib/capture';
+import { identifyPhoto } from '../lib/identify-client';
 import CaptureScreen from './capture-screen';
 
 const DEMO = {
@@ -669,8 +670,7 @@ export default function Home() {
         if (p && p.missing === 'number') form.append('corner', '1');
         if (p && p.picture && p.name && !p.number) form.append('fast', '1');
       }
-      const res = await fetch('/api/identify', { method: 'POST', body: form });
-      const json = await res.json();
+      const json = await identifyPhoto(form);
       if (stale()) return;
       if (json.ok && json.ocr) lastOcrRef.current[side] = json.ocr;
       // Picture choices are shown ONLY for server-gated displayable

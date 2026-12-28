@@ -66,6 +66,7 @@ export async function POST(req) {
       confident: resolved.confident,
       candidates: resolved.candidates,
       retakeHint: resolved.retakeHint,
+      secondPhoto: !resolved.confident,
       // Grown-ups diagnostics: what the model actually read. The kid
       // flow never renders this; it is how a parent (or we) can see
       // WHY a card did or did not resolve.
