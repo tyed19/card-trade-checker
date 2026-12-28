@@ -1,0 +1,137 @@
+[
+  {
+    "photo": "photos/sv05_025-clean.jpg",
+    "expectId": "sv05-025",
+    "label": "Iron Leaves ex 025/162 (gate) [clean]"
+  },
+  {
+    "photo": "photos/sv05_025-glare.jpg",
+    "expectId": "sv05-025",
+    "label": "Iron Leaves ex 025/162 (gate) [glare]"
+  },
+  {
+    "photo": "photos/sv05_025-dark.jpg",
+    "expectId": "sv05-025",
+    "label": "Iron Leaves ex 025/162 (gate) [dark]"
+  },
+  {
+    "photo": "photos/sv05_025-tilt.jpg",
+    "expectId": "sv05-025",
+    "label": "Iron Leaves ex 025/162 (gate) [tilt]"
+  },
+  {
+    "photo": "photos/swsh6_206-clean.jpg",
+    "expectId": "swsh6-206",
+    "label": "Sandaconda VMAX 206/198 (gate) [clean]"
+  },
+  {
+    "photo": "photos/swsh6_206-glare.jpg",
+    "expectId": "swsh6-206",
+    "label": "Sandaconda VMAX 206/198 (gate) [glare]"
+  },
+  {
+    "photo": "photos/swsh6_206-dark.jpg",
+    "expectId": "swsh6-206",
+    "label": "Sandaconda VMAX 206/198 (gate) [dark]"
+  },
+  {
+    "photo": "photos/S9_014-clean.jpg",
+    "expectId": "S9-014",
+    "label": "JP Charizard V S9 014/100 (gate) [clean]"
+  },
+  {
+    "photo": "photos/S9_014-glare.jpg",
+    "expectId": "S9-014",
+    "label": "JP Charizard V S9 014/100 (gate) [glare]"
+  },
+  {
+    "photo": "photos/S9_014-dark.jpg",
+    "expectId": "S9-014",
+    "label": "JP Charizard V S9 014/100 (gate) [dark]"
+  },
+  {
+    "photo": "photos/S9_014-tilt.jpg",
+    "expectId": "S9-014",
+    "label": "JP Charizard V S9 014/100 (gate) [tilt]"
+  },
+  {
+    "photo": "photos/me02_106-clean.jpg",
+    "expectId": "me02-106",
+    "label": "Meowth 106/094 [clean]"
+  },
+  {
+    "photo": "photos/me02_106-glare.jpg",
+    "expectId": "me02-106",
+    "label": "Meowth 106/094 [glare]"
+  },
+  {
+    "photo": "photos/me02_106-dark.jpg",
+    "expectId": "me02-106",
+    "label": "Meowth 106/094 [dark]"
+  },
+  {
+    "photo": "photos/me02_106-blur-bad.jpg",
+    "expectId": null,
+    "label": "Meowth 106/094 [blur-bad]"
+  },
+  {
+    "photo": "photos/svp_074-clean.jpg",
+    "expectId": "svp-074",
+    "label": "Charizard ex SVP 074 promo [clean]"
+  },
+  {
+    "photo": "photos/svp_074-glare.jpg",
+    "expectId": "svp-074",
+    "label": "Charizard ex SVP 074 promo [glare]"
+  },
+  {
+    "photo": "photos/svp_074-dark.jpg",
+    "expectId": "svp-074",
+    "label": "Charizard ex SVP 074 promo [dark]"
+  },
+  {
+    "photo": "photos/swshp_SWSH255-clean.jpg",
+    "expectId": "swshp-SWSH255",
+    "label": "Dialga V SWSH255 promo [clean]"
+  },
+  {
+    "photo": "photos/swshp_SWSH255-glare.jpg",
+    "expectId": "swshp-SWSH255",
+    "label": "Dialga V SWSH255 promo [glare]"
+  },
+  {
+    "photo": "photos/swshp_SWSH255-dark.jpg",
+    "expectId": "swshp-SWSH255",
+    "label": "Dialga V SWSH255 promo [dark]"
+  },
+  {
+    "photo": "photos/base1_4-clean.jpg",
+    "expectId": "base1-4",
+    "label": "Base Set Charizard 4/102 vintage [clean]"
+  },
+  {
+    "photo": "photos/base1_4-glare.jpg",
+    "expectId": "base1-4",
+    "label": "Base Set Charizard 4/102 vintage [glare]"
+  },
+  {
+    "photo": "photos/base1_4-dark.jpg",
+    "expectId": "base1-4",
+    "label": "Base Set Charizard 4/102 vintage [dark]"
+  },
+  {
+    "photo": "photos/sv03_5_025-clean.jpg",
+    "expectId": "sv03.5-025",
+    "label": "Pikachu 151 025/165 common [clean]"
+  },
+  {
+    "photo": "photos/sv03_5_025-glare.jpg",
+    "expectId": "sv03.5-025",
+    "label": "Pikachu 151 025/165 common [glare]"
+  },
+  {
+    "photo": "photos/sv03_5_025-dark.jpg",
+    "expectId": "sv03.5-025",
+    "label": "Pikachu 151 025/165 common [dark]"
+  }
+]
