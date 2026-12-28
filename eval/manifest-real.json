@@ -1,5 +1,7 @@
 [
   {"photo": "photos-real/mantine-me06-025.jpg", "expectId": "me06-025", "label": "REAL Mantine 025/103 Delta Reign (post-catalog set)"},
   {"photo": "photos-real/crocalor-sv08-030-reverse.jpg", "expectId": "sv08-030", "label": "REAL Crocalor 030/191 Surging Sparks reverse holo"},
-  {"photo": "photos-real/mistys-psyduck-sv10-193-sleeved.jpg", "expectId": "sv10-193", "label": "REAL Misty's Psyduck 193/182 Destined Rivals IR sleeved glare"}
+  {"photo": "photos-real/mistys-psyduck-sv10-193-sleeved.jpg", "expectId": "sv10-193", "label": "REAL Misty's Psyduck 193/182 Destined Rivals IR sleeved glare"},
+  {"photo": "photos-real/pikachu-vmax-tg29-gold.jpg", "expectId": "swsh11tg-TG29", "label": "REAL Pikachu VMAX TG29/TG30 gold Trainer Gallery (TG prefix resolver bug 2026-12-27)"},
+  {"photo": "photos-real/legendary-summit-pair-binder.jpg", "expectId": null, "label": "REAL Legendary Summit 096+097/103 picture pair in binder, two cards in frame -> retake or one half, never wrong"}
 ]

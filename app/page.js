@@ -1189,8 +1189,11 @@ export default function Home() {
 
       <div className="demoRow">
         <button className="demoBtn" onClick={loadDemo}><IconDice size={20} /> Pretend cards</button>
+        {(sides.mine.cards.length > 0 || sides.theirs.cards.length > 0) && (
+          <button className="demoBtn" onClick={resetAll}><IconRefresh size={20} /> NEW TRADE</button>
+        )}
       </div>
-      <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>build 27.7</div>
+      <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>build 27.8</div>
 
       {staleNote && !verdict && (
         <div className="staleNote"><IconRefresh size={20} /> Cards changed! Tap CHECK THE TRADE to get the new answer!</div>
