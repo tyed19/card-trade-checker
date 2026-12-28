@@ -14,7 +14,7 @@ import {
 import * as store from '../lib/store';
 import { spareCopies, autoBalance, verdictKind, fairnessBand, normalizeFairness, fmtCushion, fmtPriceLine, priceCoverage, tradeIsUnpriceable, FAIR_BAND } from '../lib/logic';
 import { decodePayload } from '../lib/links';
-import { verdictHaptic, isNative } from '../lib/native';
+import { verdictHaptic, isNative, takeNativePhoto } from '../lib/native';
 import {
   isLiveOcrAvailable, startLiveCamera, stopLiveCamera,
   addLiveOcrFrameListener, addLiveSnapRequestListener, addLiveClosedListener,
@@ -511,10 +511,19 @@ export default function Home() {
   // capture="environment" on the file input opens the rear camera
   // in the iOS/Android shells and mobile browsers; desktop falls
   // back to a file picker, which is the right behavior there.
-  function openCapture(side, second) {
+  async function openCapture(side, second) {
     setCaptureError(null);
     setCaptureBlocked(null);
     setCaptureDiag({ path: 'system-camera', reason: null });
+    // Native shell first: the Capacitor camera plugin hands the
+    // photo straight back as a File. The file-input route opens
+    // the iOS camera inside WKWebView but the change event never
+    // fires on Use Photo (Tye's videos, 2026-12-27), so in the
+    // shell the input is only the fallback when the plugin is
+    // missing. Browsers skip straight to the input.
+    const shot = await takeNativePhoto();
+    if (shot === 'cancelled') return;
+    if (shot) { onPhoto(side, shot, second); return; }
     const input = fileRefs[side].current;
     if (!input) { setCaptureError({ side, second, reason: 'no-camera-api' }); return; }
     if (second) secondPhotoPick.current[side] = true;
@@ -1181,6 +1190,7 @@ export default function Home() {
       <div className="demoRow">
         <button className="demoBtn" onClick={loadDemo}><IconDice size={20} /> Pretend cards</button>
       </div>
+      <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>build 27.4</div>
 
       {staleNote && !verdict && (
         <div className="staleNote"><IconRefresh size={20} /> Cards changed! Tap CHECK THE TRADE to get the new answer!</div>
