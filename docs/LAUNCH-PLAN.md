@@ -52,3 +52,18 @@ Weeks 2-3: entity, trademark search, privacy/consent build,
 pricing/IAP, store assets, beta feedback fixes.
 Then: submit both stores; Android production after clock +
 review, iOS after review.
+
+## Future feature: sell a card (Tye, 2026-12-28)
+
+Connect a scanned/binder card to a selling platform (eBay first).
+Shape: grown-ups section only, never kid flow, no buyer contact
+inside FairSwap. Parent taps Sell on a binder double -> listing
+draft prefilled from catalog (title, set, number, stock photo +
+their scan photo, suggested price from market data, condition
+picker) -> deep link / eBay API listing under the parent's own
+eBay account. Revenue options: eBay Partner Network affiliate
+commission on sales driven, or a Pro seller tier. Prerequisites:
+eBay developer account + API approval, condition/returns
+disclaimers, tax/1099 note for parents, trademark-safe listing
+copy. Doubles from binders are the natural inventory: the app
+already knows what a family has two of.
