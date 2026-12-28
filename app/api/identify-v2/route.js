@@ -58,8 +58,27 @@ function numberKey(reading) {
   return p ? `${p.prefix}${p.num}${p.suffix}` : null;
 }
 
+// Abuse cap: each scan spends provider API money. In-memory per-IP
+// window (serverless instances are reused opportunistically, so
+// this is a speed bump, not a wall — enough to stop casual
+// farming of the endpoint; real enforcement comes with store IAP
+// receipts at launch).
+const hits = new Map();
+function rateLimited(req) {
+  const ip = (req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim();
+  const now = Date.now();
+  const arr = (hits.get(ip) || []).filter((t) => now - t < 3600_000);
+  arr.push(now);
+  hits.set(ip, arr);
+  if (hits.size > 5000) hits.clear();
+  return arr.length > 120;
+}
+
 export async function POST(req) {
   const t0 = Date.now();
+  if (rateLimited(req)) {
+    return NextResponse.json({ ok: false, error: 'rate-limited', retakeHint: 'Too many scans right now. Try again in a bit.' }, { status: 429 });
+  }
   try {
     const primary = visionConfig();
     const fallbackProvider = primary.provider === 'anthropic' ? 'openai' : 'anthropic';

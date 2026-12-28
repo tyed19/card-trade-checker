@@ -24,6 +24,7 @@ import {
 import { prepareForUpload, assessBitmap } from '../lib/capture';
 import { identifyPhoto, downscalePhoto } from '../lib/identify-client';
 import { paywallState, recordSuccessfulScan, setUnlocked, FREE_SCANS, UNLOCK_PRICE } from '../lib/paywall';
+import { hasConsent, giveConsent } from '../lib/consent';
 import CaptureScreen from './capture-screen';
 
 const DEMO = {
@@ -196,6 +197,8 @@ export default function Home() {
   const [sides, setSides] = useState({ mine: emptySide(), theirs: emptySide() });
   const [paywall, setPaywall] = useState({ scans: 0, unlocked: false, remaining: FREE_SCANS, gated: false });
   const [showPaywall, setShowPaywall] = useState(false);
+  const [showConsent, setShowConsent] = useState(false);
+  const pendingCaptureRef = useRef(null);
   useEffect(() => { setPaywall(paywallState()); }, []);
   const [verdict, setVerdict] = useState(null);
   // True after a card change wiped a verdict: the flow shows a
@@ -516,6 +519,7 @@ export default function Home() {
   // in the iOS/Android shells and mobile browsers; desktop falls
   // back to a file picker, which is the right behavior there.
   async function openCapture(side, second) {
+    if (!hasConsent()) { pendingCaptureRef.current = [side, second]; setShowConsent(true); return; }
     if (paywallState().gated) { setShowPaywall(true); return; }
     setCaptureError(null);
     setCaptureBlocked(null);
@@ -1205,8 +1209,20 @@ export default function Home() {
         )}
       </div>
       <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>
-        build 27.12{!paywall.unlocked && paywall.scans > 0 ? ` · ${paywall.remaining} free scans left` : ''}
+        build 27.13{!paywall.unlocked && paywall.scans > 0 ? ` · ${paywall.remaining} free scans left` : ''}
       </div>
+      {showConsent && (
+        <div className="paywallOverlay" role="dialog" aria-label="Grown-ups consent">
+          <div className="paywallCard">
+            <div className="paywallTitle">Grown-ups, one quick thing</div>
+            <p>To read a card, FairSwap sends the card photo to an AI service (Anthropic, or OpenAI as backup). The photo is not stored by FairSwap, and no name, account, or device info about your child is sent. Just the card.</p>
+            <button className="paywallBtn" onClick={() => { giveConsent(); setShowConsent(false); const p = pendingCaptureRef.current; pendingCaptureRef.current = null; if (p) openCapture(p[0], p[1]); }}>
+              I am the parent or guardian, continue
+            </button>
+            <button className="paywallGhost" onClick={() => setShowConsent(false)}>Not now</button>
+          </div>
+        </div>
+      )}
       {showPaywall && (
         <div className="paywallOverlay" role="dialog" aria-label="Family Unlock">
           <div className="paywallCard">

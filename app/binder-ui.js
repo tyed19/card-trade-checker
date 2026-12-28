@@ -10,6 +10,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import * as store from '../lib/store';
+import { paywallState, recordSuccessfulScan } from '../lib/paywall';
 import {
   binderList, duplicates, setProgress, binderValue, perfectSwaps, giftIdeas,
   spareHolders, giftRadar, fairTraderBadge, kidFairTrades, setBadges, ownedRefSet,
@@ -440,6 +441,7 @@ export function ScanSession({ kid, go, prepareForUpload, playClip }) {
   // cancelled camera is a no-op. The file from either source flows
   // through the identical shrink + identify pipeline in onPhotoFile.
   async function onTakePicture() {
+    if (paywallState().gated) { setStatus('Grown-ups: free scans are used up. Unlock FairSwap on the trade screen to keep scanning.'); return; }
     const shot = await takeNativePhoto();
     if (shot === 'cancelled') return;
     if (shot) { onPhotoFile(shot); return; }
@@ -488,6 +490,7 @@ export function ScanSession({ kid, go, prepareForUpload, playClip }) {
     setChoices(null);
     const card = await addCandidateToBinder(kid.id, cand);
     if (card) {
+      recordSuccessfulScan();
       setCount((c) => c + 1);
       setLast(card);
       setStatus('');
