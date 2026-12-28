@@ -123,10 +123,10 @@ check('collector number parsing', () => {
 });
 
 // --- Tye's real photos, 2026-12-27 (simulated transcriptions) ---
-check('REAL Mantine 025/103: not in Oct catalog -> retake locally', () => {
+check('REAL Mantine 025/103: in refreshed catalog -> resolves locally', () => {
   const r = resolveReading(read({ nameAsPrinted: 'Mantine', collectorNumber: '025', setTotal: 103, setCode: 'DLR' }));
-  assert.equal(r.confident, false);
-  assert.equal(r.candidates.some((c) => c.displayable), false);
+  assert.equal(r.confident, true);
+  assert.equal(r.candidates[0].id, 'me06-025');
 });
 
 check('REAL Mantine 025/103: live Delta Reign row resolves it', () => {
