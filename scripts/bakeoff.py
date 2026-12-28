@@ -15,6 +15,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 
 sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
@@ -43,8 +44,12 @@ def post(provider, url, body, extra_headers=None):
         method="POST",
     )
     add_surrogate_to_request(req, f"custom.{provider}", allowed_hosts=[PROVIDERS[provider]["host"]])
-    with urllib.request.build_opener(NoRedirect()).open(req, timeout=60) as res:
-        return read_json_response(res)
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=60) as res:
+            return read_json_response(res)
+    except urllib.error.HTTPError as err:
+        detail = err.read().decode(errors="replace")[:400]
+        raise RuntimeError(f"HTTP {err.code}: {detail}") from err
 
 
 def read_card(provider, model, prompt, schema, jpeg_bytes):
@@ -117,9 +122,12 @@ def main():
                       f"{reading.get('collectorNumber') or ''}"
                       f"{'/' + str(reading['setTotal']) if reading.get('setTotal') else ''}")
             except Exception as err:  # keep going; report counts errors
-                results.append({**item, "error": str(err)[:300],
+                results.append({**item, "error": str(err)[:400],
                                 "ms": round((time.time() - t0) * 1000)})
-                print(f"{provider} ERR  {item['label']}: {str(err)[:160]}")
+                print(f"{provider} ERR  {item['label']}: {str(err)[:300]}")
+                if "insufficient_quota" in str(err) or "429" in str(err):
+                    print(f"{provider} quota/rate stop: skipping remaining photos")
+                    break
         out_path = os.path.join(EVAL, f"readings-{provider}.json")
         with open(out_path, "w") as f:
             json.dump({"provider": provider, "model": model, "results": results}, f, indent=2)

@@ -112,7 +112,10 @@ check('not a Pokemon card -> honest no', () => {
 });
 
 check('collector number parsing', () => {
-  assert.deepEqual(parseCollectorNumber('025'), { prefix: '', num: '25', suffix: '', raw: '025' });
+  assert.deepEqual(parseCollectorNumber('025'), { prefix: '', num: '25', suffix: '', total: null, raw: '025' });
+  // Full printed fraction, as Claude returned it in the bake-off:
+  assert.equal(parseCollectorNumber('025/162').num, '25');
+  assert.equal(parseCollectorNumber('025/162').total, 162);
   assert.equal(parseCollectorNumber('SVP 074').prefix, 'svp');
   assert.equal(parseCollectorNumber('SVP 074').num, '74');
   assert.equal(parseCollectorNumber('SWSH255').num, '255');

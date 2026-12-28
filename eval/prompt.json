@@ -1,5 +1,5 @@
 {
-  "prompt": "You are transcribing ONE Pokemon trading card from a photo for a\ncatalog lookup. Transcribe only what is printed and visible.\nRules:\n- Do NOT guess a price. Do NOT name a set from memory of the artwork.\n- collectorNumber: copy it exactly, including any letter prefix\n  (SVP 074, SWSH255, TG12). setTotal is the number after the slash.\n- Japanese cards print a set code (S9, S8b, SV4a) and rarity letters\n  near the illustrator credit at the bottom. Read them if visible.\n- If the card is in a graded slab, transcribe the slab label too.\n- If a field is blurry, glared out, or cut off, return null for it\n  and set the matching readable flag false. A null is a good answer;\n  an invented number is the worst answer.\n- englishName: give the English card name only if you are sure of the\n  translation/equivalent; otherwise null.\n- attacks: ability and attack names exactly as printed (may be empty).",
+  "prompt": "You are transcribing ONE Pokemon trading card from a photo for a\ncatalog lookup. Transcribe only what is printed and visible.\nRules:\n- Do NOT guess a price. Do NOT name a set from memory of the artwork.\n- collectorNumber: ONLY the part left of the slash, including any\n  letter prefix (025, SVP 074, SWSH255, TG12). Never include the\n  slash or total here. setTotal is the number after the slash.\n- setCode: only the code itself (TEF, DRI, SVP, S9), not the\n  language letters after it (drop the EN/JP).\n- Japanese cards print a set code (S9, S8b, SV4a) and rarity letters\n  near the illustrator credit at the bottom. Read them if visible.\n- If the card is in a graded slab, transcribe the slab label too.\n- If a field is blurry, glared out, or cut off, return null for it\n  and set the matching readable flag false. A null is a good answer;\n  an invented number is the worst answer.\n- englishName: give the English card name only if you are sure of the\n  translation/equivalent; otherwise null.\n- attacks: ability and attack names exactly as printed (may be empty).",
   "schema": {
     "type": "object",
     "additionalProperties": false,
@@ -27,17 +27,14 @@
         "type": "boolean"
       },
       "language": {
-        "type": [
-          "string",
-          "null"
-        ],
+        "type": "string",
         "enum": [
           "en",
           "ja",
           "ko",
           "zh",
           "other",
-          null
+          "unknown"
         ]
       },
       "nameAsPrinted": {
