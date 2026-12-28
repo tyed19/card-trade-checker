@@ -1062,7 +1062,12 @@ export default function Home() {
                   {/* Name is ALWAYS rendered: 1,724 catalog rows carry no
                       image at all, so an image-only pill can be blank
                       with nothing for a kid to tap on purpose. */}
-                  <span className="choiceName">{c.name}</span>
+                  <span className="choiceName">{c.displayName || c.name}</span>
+                  {!c.image && (
+                    <span className="choiceSub">
+                      {[c.set, c.number ? `#${c.number}` : '', c.slab ? `${c.slab.company || ''} ${c.slab.grade || ''}`.trim() : ''].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -1193,7 +1198,7 @@ export default function Home() {
           <button className="demoBtn" onClick={resetAll}><IconRefresh size={20} /> NEW TRADE</button>
         )}
       </div>
-      <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>build 27.9</div>
+      <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>build 27.10</div>
 
       {staleNote && !verdict && (
         <div className="staleNote"><IconRefresh size={20} /> Cards changed! Tap CHECK THE TRADE to get the new answer!</div>

@@ -33,5 +33,10 @@
     "photo": "photos-real/mew-old-maid-slab.jpg",
     "expectId": null,
     "label": "REAL Mew Old Maid playing card CGC slab, not TCG -> honest no"
+  },
+  {
+    "photo": "photos-real/calyrex-s8b-235-cgc10.jpg",
+    "expectId": "S8b-235",
+    "label": "REAL JP Shadow Rider Calyrex V S8b-235 CSR CGC 10 slab, the original gate card"
   }
 ]
