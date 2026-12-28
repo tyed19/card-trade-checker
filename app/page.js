@@ -23,6 +23,7 @@ import {
 } from '../lib/live-ocr';
 import { prepareForUpload, assessBitmap } from '../lib/capture';
 import { identifyPhoto, downscalePhoto } from '../lib/identify-client';
+import { paywallState, recordSuccessfulScan, setUnlocked, FREE_SCANS, UNLOCK_PRICE } from '../lib/paywall';
 import CaptureScreen from './capture-screen';
 
 const DEMO = {
@@ -193,6 +194,9 @@ export default function Home() {
   }, []);
 
   const [sides, setSides] = useState({ mine: emptySide(), theirs: emptySide() });
+  const [paywall, setPaywall] = useState({ scans: 0, unlocked: false, remaining: FREE_SCANS, gated: false });
+  const [showPaywall, setShowPaywall] = useState(false);
+  useEffect(() => { setPaywall(paywallState()); }, []);
   const [verdict, setVerdict] = useState(null);
   // True after a card change wiped a verdict: the flow shows a
   // "cards changed — tap CHECK again" note instead of a stale answer.
@@ -512,6 +516,7 @@ export default function Home() {
   // in the iOS/Android shells and mobile browsers; desktop falls
   // back to a file picker, which is the right behavior there.
   async function openCapture(side, second) {
+    if (paywallState().gated) { setShowPaywall(true); return; }
     setCaptureError(null);
     setCaptureBlocked(null);
     setCaptureDiag({ path: 'system-camera', reason: null });
@@ -721,6 +726,7 @@ export default function Home() {
     const s = sides[side];
     if (!s.choices) return;
     setSide(side, { cards: [...s.cards, cand], choices: null, status: 'Got it!', hint: null, secondPhoto: false, progress: null });
+    setPaywall(recordSuccessfulScan());
     cardsChanged(); // append: existing cards/kid assignment stay put
     playClip('gotIt', 'Got it!');
   }
@@ -1198,7 +1204,22 @@ export default function Home() {
           <button className="demoBtn" onClick={resetAll}><IconRefresh size={20} /> NEW TRADE</button>
         )}
       </div>
-      <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>build 27.11</div>
+      <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>
+        build 27.12{!paywall.unlocked && paywall.scans > 0 ? ` · ${paywall.remaining} free scans left` : ''}
+      </div>
+      {showPaywall && (
+        <div className="paywallOverlay" role="dialog" aria-label="Family Unlock">
+          <div className="paywallCard">
+            <div className="paywallTitle">Grown-ups: Family Unlock</div>
+            <p>Your {FREE_SCANS} free scans are used up. Unlock FairSwap for your whole family, forever, no subscription.</p>
+            <button className="paywallBtn" onClick={() => { setPaywall(setUnlocked(true)); setShowPaywall(false); }}>
+              Unlock for {UNLOCK_PRICE}
+            </button>
+            <button className="paywallGhost" onClick={() => setShowPaywall(false)}>Not now</button>
+            <div className="paywallFine">One-time purchase. All your kids, all your devices with family sharing.</div>
+          </div>
+        </div>
+      )}
 
       {staleNote && !verdict && (
         <div className="staleNote"><IconRefresh size={20} /> Cards changed! Tap CHECK THE TRADE to get the new answer!</div>

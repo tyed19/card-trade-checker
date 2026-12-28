@@ -467,3 +467,10 @@ input[type='file'] { position: absolute; width: 1px; height: 1px; opacity: 0; ov
 .giftPrice { font-weight: 900; font-size: 19px; color: #ffcb05; margin-top: 4px; }
 .giftTotal { text-align: center; font-size: clamp(21px, 6vw, 28px); font-weight: 900; margin: 20px 10px 6px; }
 .giftFoot, .giftNote { text-align: center; max-width: 640px; margin: 10px auto 30px; padding: 0 14px; font-weight: bold; opacity: .9; }
+.paywallOverlay { position: fixed; inset: 0; background: rgba(2,6,23,.72); display: flex; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
+.paywallCard { background: #fff; color: #0f172a; border-radius: 24px; padding: 28px 24px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.paywallTitle { font-size: 26px; font-weight: 900; margin-bottom: 10px; }
+.paywallCard p { font-size: 17px; line-height: 1.45; margin: 0 0 20px; }
+.paywallBtn { display: block; width: 100%; background: #facc15; color: #0f172a; border: 0; border-radius: 16px; padding: 18px; font-size: 22px; font-weight: 900; box-shadow: 0 5px 0 #c79a00; cursor: pointer; }
+.paywallGhost { display: block; width: 100%; background: none; border: 0; padding: 14px; font-size: 17px; font-weight: 700; color: #475569; cursor: pointer; }
+.paywallFine { font-size: 13px; color: #64748b; }
