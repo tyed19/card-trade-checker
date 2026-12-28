@@ -487,43 +487,35 @@ export default function Home() {
     setTradedDone(false);
   }
 
-  // ONE capture route (2026-10-31 rewrite) — native screen FIRST,
-  // WebView screen SECOND, error screen THIRD. There is no fourth
-  // step and no system-camera step at all: when both in-app screens
-  // fail, the kid gets an error screen with Retry + a real photo
-  // picker, and nothing opens the phone's dumb camera on any path.
-  // (The old route — preview → native-plugin intent → handoff
-  // banner → "Open camera" — is deleted: a banner-approved dumb
-  // camera still cannot auto-capture, and its tiny/far shots are
-  // exactly what the Android field reports kept showing.)
-  async function openCapture(side, second, stage, locked) {
+  // ONE capture route (2026-12-27 vision rethink) — the phone's own
+  // camera, ChatGPT-style. The Oct route (native live-OCR screen,
+  // then WebView preview) dead-ends silently in the frozen
+  // TestFlight shell, which predates the live-OCR plugin: Tye's
+  // 2026-12-27 video shows TAKE A PICTURE doing nothing at all.
+  // It is also unnecessary now: the vision reader scored 29/30 on
+  // plain system-camera photos, including sleeved/glare shots.
+  // capture="environment" on the file input opens the rear camera
+  // in the iOS/Android shells and mobile browsers; desktop falls
+  // back to a file picker, which is the right behavior there.
+  function openCapture(side, second) {
     setCaptureError(null);
     setCaptureBlocked(null);
-    // Native screen: the default in the shell unless the grown-ups
-    // toggle explicitly turned it off, and only when the plugin
-    // reports supported. Any other case falls through to the
-    // WebView screen below — never to another camera.
-    if (isNative() && liveOcrOn) {
-      const avail = await isLiveOcrAvailable();
-      if (avail.supported) {
-        setCaptureDiag({ path: 'native', reason: null });
-        const opened = await openNativeCamera(side, second, stage, locked);
-        if (opened) return;
-        setCaptureDiag({ path: 'webview', reason: 'live-ocr-failed' });
-      } else {
-        setCaptureDiag({ path: 'webview', reason: avail.reason || 'no-camera' });
-      }
-    } else {
-      setCaptureDiag({ path: 'webview', reason: isNative() ? 'toggle-off' : 'browser' });
-    }
-    // WebView screen: it checks getUserMedia itself and reports
-    // onError when it cannot start, which lands on the error screen.
-    // When there is no getUserMedia API at all, skip straight there.
-    if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      setPreview({ side, second, stage: stage || null, locked: locked || null });
-      return;
-    }
-    setCaptureError({ side, second, reason: 'no-camera-api' });
+    setCaptureDiag({ path: 'system-camera', reason: null });
+    const input = fileRefs[side].current;
+    if (!input) { setCaptureError({ side, second, reason: 'no-camera-api' }); return; }
+    if (second) secondPhotoPick.current[side] = true;
+    input.setAttribute('capture', 'environment');
+    input.click();
+  }
+
+  // Photo-library picker (error-screen escape): same input, no
+  // capture attribute, so it opens the library instead of camera.
+  function openPicker(side, second) {
+    const input = fileRefs[side].current;
+    if (!input) return;
+    if (second) secondPhotoPick.current[side] = true;
+    input.removeAttribute('capture');
+    input.click();
   }
 
   // Photo button. Continuation: when this side already banked
@@ -555,8 +547,7 @@ export default function Home() {
     if (!preview) return;
     const { side, second } = preview;
     setPreview(null);
-    if (second) secondPhotoPick.current[side] = true;
-    fileRefs[side].current && fileRefs[side].current.click();
+    openPicker(side, second);
   }
 
   // The WebView screen itself failed (no camera, denied permission,
@@ -580,8 +571,7 @@ export default function Home() {
     if (!captureError) return;
     const { side, second } = captureError;
     setCaptureError(null);
-    if (second) secondPhotoPick.current[side] = true;
-    fileRefs[side].current && fileRefs[side].current.click();
+    openPicker(side, second);
   }
 
   // Second-photo capture: same camera path as the normal button, but
@@ -1246,8 +1236,8 @@ export default function Home() {
           {verdict.kind === 'fair' && tradedDone && <div className="tradedDone"><IconStar size={22} /> Counted! Nice trading!</div>}
           <div className="addMoreRow">
             <span>Not done yet? Add more cards — nothing here is cleared:</span>
-            <button className="againBtn addMore" onClick={() => fileRefs.mine.current && fileRefs.mine.current.click()}><IconPlus size={20} /> MY side</button>
-            <button className="againBtn addMore" onClick={() => fileRefs.theirs.current && fileRefs.theirs.current.click()}><IconPlus size={20} /> THEIR side</button>
+            <button className="againBtn addMore" onClick={() => openCapture('mine', false)}><IconPlus size={20} /> MY side</button>
+            <button className="againBtn addMore" onClick={() => openCapture('theirs', false)}><IconPlus size={20} /> THEIR side</button>
           </div>
           <button className="againBtn" onClick={resetAll}><IconRefresh size={22} /> New trade</button>
         </div>
