@@ -224,6 +224,20 @@ export default function Home() {
   // The hidden file input is shared by normal and second-photo picks:
   // this flag tells its onChange which kind the next pick is.
   const secondPhotoPick = useRef({ mine: false, theirs: false });
+  // Duplicate guard for the input's onInput+onChange pair (some
+  // WebViews fire only one of them after a camera capture).
+  const lastPick = useRef({ mine: '', theirs: '' });
+  function handlePick(side, e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const key = `${file.name}|${file.size}|${file.lastModified}`;
+    if (lastPick.current[side] === key) return;
+    lastPick.current[side] = key;
+    const second = secondPhotoPick.current[side];
+    secondPhotoPick.current[side] = false;
+    onPhoto(side, file, second);
+    e.target.value = '';
+  }
   // WebView capture screen state (the SECOND capture path, after
   // the native screen): null, or { side, second, stage, locked }.
   // The screen runs wherever getUserMedia exists — including inside
@@ -990,7 +1004,8 @@ export default function Home() {
           ref={fileRefs[side]}
           type="file"
           accept="image/*"
-          onChange={(e) => { const second = secondPhotoPick.current[side]; secondPhotoPick.current[side] = false; onPhoto(side, e.target.files && e.target.files[0], second); e.target.value = ''; }}
+          onInput={(e) => handlePick(side, e)}
+          onChange={(e) => handlePick(side, e)}
         />
         <button className="photoBtn" disabled={s.busy} onClick={() => onPhotoButton(side)}>
           {s.busy ? 'LOOKING…' : s.cards.length
