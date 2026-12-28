@@ -22,7 +22,7 @@ import {
   getLiveOcrEnabled, setLiveOcrEnabled as persistLiveOcrEnabled, LIVE_OCR_STORAGE_KEY,
 } from '../lib/live-ocr';
 import { prepareForUpload, assessBitmap } from '../lib/capture';
-import { identifyPhoto } from '../lib/identify-client';
+import { identifyPhoto, downscalePhoto } from '../lib/identify-client';
 import CaptureScreen from './capture-screen';
 
 const DEMO = {
@@ -613,32 +613,15 @@ export default function Home() {
     setSide(side, { busy: true, choices: null, status: 'Looking at your card…', hint: null, secondPhoto: false, failureKind: null, ...(withPrior ? {} : { progress: null }) });
     playClip('looking', 'Looking at your card');
     try {
-      // Crop-first upload (capture overhaul) + pre-submit blur gate:
-      // a blurry shot fails HERE in under a second with a retry,
-      // never after a 10-50s server round-trip that was doomed from
-      // the start. Glare never blocks (weakly separable — see
-      // lib/shotquality.js); it only earns a tilt hint later.
-      const { file: upload, cropped } = await prepareForUpload(file);
-      try {
-        const bmp = await createImageBitmap(upload, { imageOrientation: 'from-image' }).catch(() => null)
-          || await createImageBitmap(upload).catch(() => null);
-        if (bmp) {
-          try {
-            const verdict = await assessBitmap(bmp);
-            if (verdict.verdict === 'blurry') {
-              if (stale()) return;
-              setSide(side, { busy: false, choices: null, status: 'That photo is blurry! Hold still and try again!', hint: null, secondPhoto: false });
-              playClip('unreadable', 'That photo is blurry! Hold still and try again!');
-              return;
-            }
-          } finally {
-            try { bmp.close?.(); } catch { /* ignore */ }
-          }
-        }
-      } catch { /* pre-check never blocks on its own failure */ }
+      // Vision path (2026-12-27): shrink to 1600px and upload. The
+      // old crop-first + blur-gate prep could hang on full-size
+      // camera photos, and unshrunk photos exceed Vercel's body
+      // limit — both presented as "Use Photo doesn't upload".
+      // The vision reader handles blur honestly (retake), so no
+      // client blur gate is needed anymore.
+      const upload = await downscalePhoto(file);
       const form = new FormData();
       form.append('photo', upload);
-      if (cropped) form.append('cropped', '1');
       // On-device OCR hints (native screen only): per-shot, never
       // stored — the server merges them as prior-evidence hints and
       // its own reading still decides. Absent on WebView/picker shots.

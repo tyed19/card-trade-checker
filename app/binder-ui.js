@@ -20,7 +20,7 @@ import {
 const kindWord = (n) => `${n} kind${n === 1 ? '' : 's'}`;
 import { giftPath, binderImportPath } from '../lib/links';
 import { takeNativePhoto } from '../lib/native';
-import { identifyPhoto } from '../lib/identify-client';
+import { identifyPhoto, downscalePhoto } from '../lib/identify-client';
 import {
   IconScales, IconBinder, IconCards, IconCardPlus, IconCamera, IconBulb,
   IconStar, IconCheck, IconX, IconGift, IconSwap, IconTrash,
@@ -457,10 +457,9 @@ export function ScanSession({ kid, go, prepareForUpload, playClip }) {
     setBusy(true); setChoices(null); setStatus(''); setHint(null);
     playClip('looking', '');
     try {
-      const { file: small, cropped } = await prepareForUpload(file);
+      const small = await downscalePhoto(file);
       const form = new FormData();
       form.append('photo', small, 'card.jpg');
-      if (cropped) form.append('cropped', '1');
       const json = await identifyPhoto(form);
       if (!json.ok) {
         if (json.stumped) { setStatus('That one stumped me! Skip it for now.'); playClip('stumped', ''); }
