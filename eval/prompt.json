@@ -1,0 +1,207 @@
+{
+  "prompt": "You are transcribing ONE Pokemon trading card from a photo for a\ncatalog lookup. Transcribe only what is printed and visible.\nRules:\n- Do NOT guess a price. Do NOT name a set from memory of the artwork.\n- collectorNumber: copy it exactly, including any letter prefix\n  (SVP 074, SWSH255, TG12). setTotal is the number after the slash.\n- Japanese cards print a set code (S9, S8b, SV4a) and rarity letters\n  near the illustrator credit at the bottom. Read them if visible.\n- If the card is in a graded slab, transcribe the slab label too.\n- If a field is blurry, glared out, or cut off, return null for it\n  and set the matching readable flag false. A null is a good answer;\n  an invented number is the worst answer.\n- englishName: give the English card name only if you are sure of the\n  translation/equivalent; otherwise null.\n- attacks: ability and attack names exactly as printed (may be empty).",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "isPokemonCard",
+      "language",
+      "nameAsPrinted",
+      "englishName",
+      "collectorNumber",
+      "setTotal",
+      "setCode",
+      "setNameGuess",
+      "hp",
+      "stageOrType",
+      "attacks",
+      "rarityAsPrinted",
+      "illustrator",
+      "variantClues",
+      "slab",
+      "readable",
+      "notes"
+    ],
+    "properties": {
+      "isPokemonCard": {
+        "type": "boolean"
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "en",
+          "ja",
+          "ko",
+          "zh",
+          "other",
+          null
+        ]
+      },
+      "nameAsPrinted": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "englishName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "collectorNumber": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "setTotal": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "setCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "setNameGuess": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "hp": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "stageOrType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "attacks": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "rarityAsPrinted": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "illustrator": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "variantClues": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "holo",
+          "reverseHolo",
+          "fullArt",
+          "firstEdition",
+          "promoStamp",
+          "other"
+        ],
+        "properties": {
+          "holo": {
+            "type": "boolean"
+          },
+          "reverseHolo": {
+            "type": "boolean"
+          },
+          "fullArt": {
+            "type": "boolean"
+          },
+          "firstEdition": {
+            "type": "boolean"
+          },
+          "promoStamp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "slab": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": false,
+        "required": [
+          "company",
+          "grade",
+          "labelText"
+        ],
+        "properties": {
+          "company": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "grade": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "labelText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "readable": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "number",
+          "setCode"
+        ],
+        "properties": {
+          "name": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "boolean"
+          },
+          "setCode": {
+            "type": "boolean"
+          }
+        }
+      },
+      "notes": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  }
+}

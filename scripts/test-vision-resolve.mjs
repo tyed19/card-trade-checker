@@ -119,4 +119,52 @@ check('collector number parsing', () => {
   assert.equal(parseCollectorNumber('TG12').prefix, 'tg');
 });
 
+// --- Tye's real photos, 2026-12-27 (simulated transcriptions) ---
+check('REAL Mantine 025/103: not in Oct catalog -> retake locally', () => {
+  const r = resolveReading(read({ nameAsPrinted: 'Mantine', collectorNumber: '025', setTotal: 103, setCode: 'DLR' }));
+  assert.equal(r.confident, false);
+  assert.equal(r.candidates.some((c) => c.displayable), false);
+});
+
+check('REAL Mantine 025/103: live Delta Reign row resolves it', () => {
+  const extraRows = [{
+    id: 'me06-025', lang: 'en', name: 'Mantine', setId: 'me06',
+    setName: 'Delta Reign', localId: '025', setTotal: 103,
+    rarity: 'Common', image: null, usd: 0.13, eur: 0.02,
+    variants: { normal: 0.13, reverseHolofoil: 0.22 }, live: true,
+  }];
+  const r = resolveReading(
+    read({ nameAsPrinted: 'Mantine', collectorNumber: '025', setTotal: 103 }),
+    { extraRows },
+  );
+  assert.equal(r.confident, true, JSON.stringify(r.candidates, null, 1));
+  assert.equal(r.candidates[0].id, 'me06-025');
+  assert.equal(r.candidates[0].price, 0.13);
+});
+
+check('REAL Crocalor 030/191 reverse holo prices as reverse', () => {
+  const extraRows = [{
+    id: 'sv08-030', lang: 'en', name: 'Crocalor', setId: 'sv08',
+    setName: 'Surging Sparks', localId: '030', setTotal: 191,
+    rarity: 'Common', image: null, usd: 0.16, eur: 0.02,
+    variants: { normal: 0.16, reverseHolofoil: 0.22 }, live: true,
+  }];
+  const r = resolveReading(read({
+    nameAsPrinted: 'Crocalor', collectorNumber: '030', setTotal: 191,
+    variantClues: { ...base.variantClues, reverseHolo: true },
+  }), { extraRows });
+  assert.equal(r.candidates[0].id, 'sv08-030');
+  assert.equal(r.candidates[0].price, 0.22);
+  assert.equal(r.candidates[0].priceVariant, 'reverseHolofoil');
+});
+
+check("REAL Misty's Psyduck 193/182 IR sleeved", () => {
+  const r = resolveReading(read({
+    nameAsPrinted: "Misty's Psyduck", collectorNumber: '193', setTotal: 182,
+    variantClues: { ...base.variantClues, holo: true, fullArt: true },
+  }));
+  assert.equal(r.confident, true);
+  assert.equal(r.candidates[0].id, 'sv10-193');
+});
+
 console.log(`\n${pass} checks passed`);

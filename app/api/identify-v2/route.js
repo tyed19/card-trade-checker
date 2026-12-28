@@ -19,6 +19,7 @@ import { NextResponse } from 'next/server';
 import sharp from 'sharp';
 import { readCardWithVision, visionConfig } from '../../../lib/vision-read';
 import { resolveReading } from '../../../lib/vision-resolve';
+import { fetchLiveRows } from '../../../lib/vision-live';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -48,7 +49,17 @@ export async function POST(req) {
       .toBuffer();
 
     const { reading, provider, model, ms, usage } = await readCardWithVision(jpeg);
-    const resolved = resolveReading(reading);
+    let resolved = resolveReading(reading);
+    let liveLookup = false;
+    if (!resolved.confident) {
+      // Card may be newer than the committed catalog (Delta Reign
+      // Mantine, 2026-12-27). Live TCGdex rows, same gate.
+      const extraRows = await fetchLiveRows(reading);
+      if (extraRows.length) {
+        liveLookup = true;
+        resolved = resolveReading(reading, { extraRows });
+      }
+    }
 
     return NextResponse.json({
       ok: true,
@@ -60,7 +71,7 @@ export async function POST(req) {
       // WHY a card did or did not resolve.
       reading,
       timing: { visionMs: ms, totalMs: Date.now() - t0 },
-      vision: { provider, model, usage },
+      vision: { provider, model, usage, liveLookup },
     });
   } catch (err) {
     const status = err && err.code === 'no-vision-key' ? 503 : 500;
