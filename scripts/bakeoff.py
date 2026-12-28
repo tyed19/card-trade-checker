@@ -109,13 +109,37 @@ def main():
     print(f"{len(manifest)} photos")
     for provider in wanted:
         model = os.environ.get(f"BAKEOFF_MODEL_{provider.upper()}", PROVIDERS[provider]["model"])
+        # Resume: keep prior successful readings for this provider/model.
+        prior = {}
+        out_path = os.path.join(EVAL, f"readings-{provider}.json")
+        if os.path.exists(out_path):
+            with open(out_path) as f:
+                old = json.load(f)
+            if old.get("model") == model:
+                prior = {r["photo"]: r for r in old.get("results", []) if r.get("reading")}
         results = []
         for item in manifest:
+            if item["photo"] in prior:
+                results.append(prior[item["photo"]])
+                print(f"{provider} skip {item['label']} (already read)")
+                continue
             with open(os.path.join(EVAL, item["photo"]), "rb") as f:
                 jpeg = f.read()
             t0 = time.time()
             try:
-                reading, usage = read_card(provider, model, spec["prompt"], spec["schema"], jpeg)
+                # New OpenAI orgs are capped at 3 requests/min
+                # (verified live 2026-12-27): wait out rate limits.
+                for attempt in range(15):
+                    try:
+                        reading, usage = read_card(provider, model, spec["prompt"], spec["schema"], jpeg)
+                        break
+                    except RuntimeError as err:
+                        if "rate_limit_exceeded" in str(err) and attempt < 14:
+                            print(f"{provider} rate limit, waiting 22s...")
+                            time.sleep(22)
+                            t0 = time.time()
+                            continue
+                        raise
                 results.append({**item, "reading": reading, "usage": usage,
                                 "ms": round((time.time() - t0) * 1000)})
                 print(f"{provider} ok   {item['label']} -> {reading.get('nameAsPrinted')} "
@@ -125,12 +149,11 @@ def main():
                 results.append({**item, "error": str(err)[:400],
                                 "ms": round((time.time() - t0) * 1000)})
                 print(f"{provider} ERR  {item['label']}: {str(err)[:300]}")
-                if "insufficient_quota" in str(err) or "429" in str(err):
+                if "insufficient_quota" in str(err):
                     print(f"{provider} quota/rate stop: skipping remaining photos")
                     break
-        out_path = os.path.join(EVAL, f"readings-{provider}.json")
-        with open(out_path, "w") as f:
-            json.dump({"provider": provider, "model": model, "results": results}, f, indent=2)
+            with open(out_path, "w") as f:
+                json.dump({"provider": provider, "model": model, "results": results}, f, indent=2)
         print(f"wrote {out_path}\n")
 
 
