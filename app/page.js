@@ -1193,7 +1193,7 @@ export default function Home() {
           <button className="demoBtn" onClick={resetAll}><IconRefresh size={20} /> NEW TRADE</button>
         )}
       </div>
-      <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>build 27.8</div>
+      <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8' }}>build 27.9</div>
 
       {staleNote && !verdict && (
         <div className="staleNote"><IconRefresh size={20} /> Cards changed! Tap CHECK THE TRADE to get the new answer!</div>
