@@ -51,6 +51,20 @@ export async function POST(req) {
     const { reading, provider, model, ms, usage } = await readCardWithVision(jpeg);
     let resolved = resolveReading(reading);
     let liveLookup = false;
+    // Catalog rows carry one variant price; a reverse-holo photo of a
+    // normal-priced row needs the live row for variant pricing
+    // (Crocalor sv08-030, verified live 2026-12-27).
+    const clues = reading.variantClues || {};
+    const wantVariant = clues.reverseHolo ? 'reverseHolofoil'
+      : clues.holo || clues.fullArt ? 'holofoil' : null;
+    const topVariant = resolved.candidates[0] && resolved.candidates[0].priceVariant;
+    if (resolved.confident && wantVariant && topVariant && topVariant !== wantVariant) {
+      const extraRows = await fetchLiveRows(reading);
+      if (extraRows.length) {
+        liveLookup = true;
+        resolved = resolveReading(reading, { extraRows });
+      }
+    }
     if (!resolved.confident) {
       // Card may be newer than the committed catalog (Delta Reign
       // Mantine, 2026-12-27). Live TCGdex rows, same gate.
